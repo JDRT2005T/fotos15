@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import UploadButton from './components/UploadButton';
 import Gallery from './components/Gallery';
@@ -6,6 +6,15 @@ import { isSupabaseConfigured } from './lib/supabase';
 
 function App() {
   const configured = isSupabaseConfigured();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    // Revisa si la URL tiene ?ver=galeria
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('ver') === 'galeria') {
+      setIsAdmin(true);
+    }
+  }, []);
 
   return (
     <div className="app-container">
@@ -13,7 +22,11 @@ function App() {
       
       <header className="header">
         <h1>Mis 15 Años</h1>
-        <p>¡Comparte tus fotos del evento con nosotros!</p>
+        {isAdmin ? (
+          <p>Galería privada del evento</p>
+        ) : (
+          <p>¡Comparte tus fotos del evento con nosotros!</p>
+        )}
       </header>
 
       {!configured && (
@@ -23,8 +36,16 @@ function App() {
       )}
 
       <main>
-        <UploadButton disabled={!configured} />
-        <Gallery />
+        {!isAdmin && <UploadButton disabled={!configured} />}
+        
+        {isAdmin && <Gallery />}
+        
+        {!isAdmin && (
+          <div style={{ textAlign: 'center', marginTop: '3rem', color: 'var(--text-muted)' }}>
+            <p>¡Gracias por acompañarnos en este día tan especial!</p>
+            <p style={{ fontSize: '0.9rem', marginTop: '0.5rem' }}>Tus fotos se enviarán directamente a los organizadores.</p>
+          </div>
+        )}
       </main>
     </div>
   );
